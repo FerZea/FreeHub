@@ -1,43 +1,47 @@
-import express, { type Application } from 'express';
-import { type Server as HttpServer } from 'node:http';
-import { type AddressInfo } from 'node:net';
+import express, { type Application } from "express";
 
-import { dbConnection } from '../database/config.js';
-import resourcesRoutes from '../routes/resources.routes.js';
+import { handleError } from "../middlewares/error.middleware.js";
+import resourcesRouter from "../routes/resources.routes.js";
+import classificationRouter from "../routes/classification.routes.js";
+import authRouter from "../routes/auth.routes.js";
+import commentsRouter from "../routes/comments.routes.js";
+import usersRouter from "../routes/users.routes.js";
 
 export class Server {
   private app: Application;
   private port: number;
-  private host: string;
 
   constructor() {
     this.app = express();
-    this.port = Number(process.env.PORT || '8082');
-    this.host = process.env.HOST || '127.0.0.1';
+    this.port = Number(process.env.PORT ?? 3000);
 
-    this.app.use(express.json());
+    this.middleware();
     this.routes();
+    this.app.use(handleError);
+  }
+
+  private middleware(): void {
+    this.app.use(express.json());
   }
 
   private routes(): void {
-    this.app.use('/api/resources', resourcesRoutes);
+    this.app.get("/api/salud", (_req, res) => {
+      res.json({ mensaje: "Backend de FreeHub funcionando" });
+    });
 
-    this.app.use((req, res) => {
-      res.status(404).json({ msg: 'Ruta no encontrada' });
+    this.app.use("/api/resources", resourcesRouter);
+    this.app.use("/api/auth", authRouter);
+    this.app.use("/api/comments", commentsRouter);
+    this.app.use("/api/users", usersRouter);
+    this.app.use("/api", classificationRouter);
+    this.app.use("/api", (_req, res) => {
+      res.status(404).json({ message: "Route not found." });
     });
   }
 
-  public async listen(): Promise<HttpServer> {
-    await dbConnection();
-
-    return new Promise((resolve, reject) => {
-      const server = this.app.listen(this.port, this.host, () => {
-        const address = server.address() as AddressInfo;
-        console.log(`API de FreeHub: http://${this.host}:${address.port}`);
-        resolve(server);
-      });
-
-      server.once('error', reject);
+  public listen(): void {
+    this.app.listen(this.port, "127.0.0.1", () => {
+      console.log(`Servidor en http://127.0.0.1:${this.port}`);
     });
   }
 }

@@ -1,17 +1,18 @@
 import { Schema, model } from 'mongoose';
 
-const resourceSchema = new Schema({
-  title: { type: String, required: true, trim: true },
-  url: { type: String, required: true, unique: true, trim: true },
-  description: { type: String, required: true, trim: true },
-  category: { type: String, required: true },
-  resourceType: { type: String, required: true },
-  tags: [String],
-  imageUrl: { type: String, default: '' },
-  author: {
-    name: { type: String, required: true },
+// trim sirve para quitar los espacios en blanco.
+const resourceSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    url: { type: String, required: true, trim: true, match: /^https?:\/\//i },
+    categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
+    resourceTypeId: { type: Schema.Types.ObjectId, ref: 'ResourceType', required: true },
+    authorId: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    tagIds: [{ type: Schema.Types.ObjectId, ref: 'Tag' }],
+    description: { type: String, trim: true, default: null },
+    imageUrl: { type: String, trim: true, default: null, match: /^https?:\/\//i },
   },
-  createdAt: { type: Date, default: Date.now },
-}, { versionKey: false });
+  { timestamps: true },
+);
 
 export const ResourceModel = model('Resource', resourceSchema, 'resources');

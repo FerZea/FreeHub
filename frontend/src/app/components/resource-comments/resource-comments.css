@@ -1,0 +1,18 @@
+.comments {
+  margin-top: 24px;
+}
+
+.comment-form,
+.comment {
+  margin-top: 16px;
+}
+
+.comment {
+  padding-top: 12px;
+  border-top: 1px solid #c9b79c;
+}
+
+.comment-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

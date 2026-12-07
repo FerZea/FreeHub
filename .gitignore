@@ -16,11 +16,7 @@ coverage/
 # Logs
 *.log
 
-# Configuración y archivos de herramientas locales
-.codex/
-.agent/
-.agents/
-.superpowers/
+# Configuración del editor
 .idea/
 .vscode/
 

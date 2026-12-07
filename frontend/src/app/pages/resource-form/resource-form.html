@@ -1,0 +1,121 @@
+<section class="panel form-panel">
+  <h1>{{ id ? 'Edit resource' : 'Add resource' }}</h1>
+
+  @if (error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+  @if (loading) {
+    <p role="status">Loading resource...</p>
+  } @else if (unavailable) {
+    <a class="text-link" routerLink="/home" (click)="discardDraft()">Back to resources</a>
+  } @else {
+    @if (classificationsLoading()) {
+      <p role="status">Loading categories, types and tags...</p>
+    } @else if (classificationsError()) {
+      <p class="error" role="alert">Could not load categories, types and tags.</p>
+      <button class="btn btn-sm" type="button" (click)="reloadClassifications()">Retry</button>
+    }
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <fieldset [disabled]="saving">
+        <div class="form-field">
+          <label for="resource-title">Title</label>
+          <input class="input" id="resource-title" formControlName="title" />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <span class="error">{{ form.controls.title.getError('server') || 'Enter a title with up to 160 characters.' }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="resource-url">URL</label>
+          <input class="input" id="resource-url" type="url" formControlName="url"
+            [attr.aria-describedby]="form.controls.url.touched && form.controls.url.invalid ? 'resource-url-error' : null" />
+          @if (form.controls.url.touched && form.controls.url.invalid) {
+            <span class="error" id="resource-url-error" role="alert">
+              @if (form.controls.url.hasError('required')) {
+                URL is required.
+              } @else if (form.controls.url.hasError('urlTooLong')) {
+                Use up to 2048 characters.
+              } @else {
+                {{ form.controls.url.getError('server') || 'Enter a valid HTTP or HTTPS URL.' }}
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="resource-category">Category</label>
+          <select class="select" id="resource-category" formControlName="categoryId">
+            <option value="">Select</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+          @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+            <span class="error">{{ form.controls.categoryId.getError('server') || 'Select a category.' }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="resource-type">Resource type</label>
+          <select class="select" id="resource-type" formControlName="resourceTypeId">
+            <option value="">Select</option>
+            @for (type of resourceTypes(); track type.id) {
+              <option [value]="type.id">{{ type.name }}</option>
+            }
+          </select>
+          @if (form.controls.resourceTypeId.touched && form.controls.resourceTypeId.invalid) {
+            <span class="error">{{ form.controls.resourceTypeId.getError('server') || 'Select a resource type.' }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="resource-description">Description (optional)</label>
+          <textarea class="textarea" id="resource-description" formControlName="description"></textarea>
+          @if (form.controls.description.touched && form.controls.description.invalid) {
+            <span class="error">{{ form.controls.description.getError('server') || 'Use up to 5000 characters.' }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="resource-image">Image URL (optional)</label>
+          <input class="input" id="resource-image" type="url" formControlName="imageUrl"
+            [attr.aria-describedby]="form.controls.imageUrl.touched && form.controls.imageUrl.invalid ? 'resource-image-error' : null" />
+          @if (form.controls.imageUrl.touched && form.controls.imageUrl.invalid) {
+            <span class="error" id="resource-image-error" role="alert">
+              @if (form.controls.imageUrl.hasError('urlTooLong')) {
+                Use up to 2048 characters.
+              } @else {
+                {{ form.controls.imageUrl.getError('server') || 'Enter a valid HTTP or HTTPS URL.' }}
+              }
+            </span>
+          }
+        </div>
+
+        @if (tags().length) {
+          <fieldset class="tag-options">
+            <legend>Tags (optional)</legend>
+            @for (tag of tags(); track tag.id) {
+              <label>
+                <input type="checkbox" #tagInput
+                  [checked]="form.controls.tagIds.value.includes(tag.id)"
+                  (change)="toggleTag(tag.id, tagInput.checked)" />
+                {{ tag.name }}
+              </label>
+            }
+            @if (form.controls.tagIds.getError('server'); as message) {
+              <span class="error">{{ message }}</span>
+            }
+          </fieldset>
+        }
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit"
+            [disabled]="saving || classificationsLoading() || classificationsError()">
+            @if (saving) { Saving... } @else { {{ id ? 'Save changes' : 'Publish' }} }
+          </button>
+          <a class="btn" [routerLink]="id ? ['/resources', id] : ['/home']" (click)="discardDraft()">Cancel</a>
+        </div>
+      </fieldset>
+    </form>
+  }
+</section>

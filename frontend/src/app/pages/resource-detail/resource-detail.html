@@ -1,0 +1,62 @@
+<a class="back-link" routerLink="/home">Back to resources</a>
+
+@if (loading) {
+  <p role="status">Loading resource...</p>
+} @else if (error) {
+  <p class="error" role="alert">{{ error }}</p>
+} @else if (resource; as item) {
+  <article class="panel">
+    <div class="detail-heading">
+      <h1>{{ item.title }}</h1>
+
+      @if (item.imageUrl && !imageFailed) {
+        <img [src]="item.imageUrl" [alt]="item.title" (error)="imageFailed = true" />
+      }
+    </div>
+
+    @if (item.description) {
+      <p class="description">{{ item.description }}</p>
+    }
+
+    <p class="muted">Category: {{ item.category.name }} · Type: {{ item.resourceType.name }}</p>
+
+    <p class="muted">
+      {{ item.author?.name ?? 'Deleted account' }} · {{ item.createdAt | date: 'yyyy-MM-dd' : 'UTC' }}
+    </p>
+
+    @if (item.tags.length) {
+      <p>
+        Tags:
+        @for (tag of item.tags; track tag.id) {
+          <span class="badge badge-outline">{{ tag.name }}</span>
+        }
+      </p>
+    }
+
+    <a class="btn btn-primary" [href]="item.url" target="_blank" rel="noopener noreferrer">
+      Visit website
+    </a>
+
+    @if (user(); as currentUser) {
+      @if (currentUser.id === item.author?.id || currentUser.role === 'admin') {
+        <div class="actions">
+          <a class="btn btn-sm" [routerLink]="['/resources', item.id, 'edit']">Edit resource</a>
+          @if (!confirmingDelete) {
+            <button class="btn btn-sm" type="button" (click)="confirmingDelete = true">Delete resource</button>
+          }
+        </div>
+        @if (confirmingDelete) {
+          <p>Delete this resource and its comments?</p>
+          @if (deleteError) {
+            <p class="error" role="alert">{{ deleteError }}</p>
+          }
+          <button class="btn btn-sm" type="button" [disabled]="deleting"
+            (click)="confirmingDelete = false; deleteError = ''">Cancel</button>
+          <button class="btn btn-sm" type="button" [disabled]="deleting" (click)="remove(item.id)">Confirm delete</button>
+        }
+      }
+    }
+  </article>
+
+  <app-resource-comments [resourceId]="item.id" />
+}

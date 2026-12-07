@@ -1,0 +1,111 @@
+<h1>Admin panel</h1>
+
+<div class="admin-tabs">
+  @for (tab of tabs; track tab) {
+    <button class="btn btn-sm" type="button" [disabled]="saving"
+      [class.btn-primary]="activeTab === tab" [attr.aria-pressed]="activeTab === tab"
+      (click)="changeTab(tab)">{{ tab }}</button>
+  }
+</div>
+
+<section class="panel">
+  <h2>{{ activeTab }}</h2>
+
+  @if (error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+
+  @if (pendingDelete; as item) {
+    <p>
+      Delete {{ item.name }}?
+      @if (activeTab === 'Resources') { Its comments will also be deleted. }
+    </p>
+    <button class="btn btn-sm" type="button" [disabled]="saving" (click)="cancelDelete()">Cancel</button>
+    <button class="btn btn-sm" type="button" [disabled]="saving" (click)="remove()">Confirm delete</button>
+  }
+
+  @if (activeTab === 'Users') {
+    <app-admin-users />
+  } @else if (activeTab === 'Resources') {
+    <a class="btn btn-primary btn-sm" routerLink="/resources/new">Add resource</a>
+
+    @if (resourcesLoading()) {
+      <p role="status">Loading resources...</p>
+    } @else if (resourcesError()) {
+      <p class="error" role="alert">Could not load resources.</p>
+      <button class="btn btn-sm" type="button" (click)="reload()">Retry</button>
+    } @else if (!resources().length) {
+      <p>No resources yet.</p>
+    } @else {
+      <div class="table-container" role="region" aria-label="Resources" tabindex="0">
+        <table class="table">
+          <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Actions</th></tr></thead>
+          <tbody>
+            @for (resource of resources(); track resource.id) {
+              <tr>
+                <td><a class="text-link" [routerLink]="['/resources', resource.id]">{{ resource.title }}</a></td>
+                <td>{{ resource.author?.name ?? 'Deleted account' }}</td>
+                <td>{{ resource.category.name }}</td>
+                <td>
+                  <div class="table-actions">
+                    <a class="btn btn-sm" [routerLink]="['/resources', resource.id, 'edit']">Edit</a>
+                    <button class="btn btn-sm" type="button" [disabled]="saving"
+                      (click)="askToDelete(resource.id, resource.title)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else if (collection(); as selected) {
+    @if (editing) {
+      <form class="classification-form" [formGroup]="classificationForm" (ngSubmit)="save()">
+        <div class="form-field">
+          <label for="classification-name">Name</label>
+          <input class="input" id="classification-name" formControlName="name" [readOnly]="saving"
+            [attr.aria-describedby]="name.touched && name.invalid ? 'classification-name-error' : null" />
+          @if (name.touched && name.invalid) {
+            <span class="error" id="classification-name-error" role="alert">
+              {{ name.getError('server') || 'Enter a name with up to 80 characters.' }}
+            </span>
+          }
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving">Save</button>
+        <button class="btn btn-sm" type="button" [disabled]="saving" (click)="cancelEdit()">Cancel</button>
+      </form>
+    } @else {
+      <button class="btn btn-primary btn-sm" type="button" [disabled]="saving || classificationsLoading()" (click)="edit()">Add</button>
+    }
+
+    @if (classificationsLoading()) {
+      <p role="status">Loading items...</p>
+    } @else if (classificationsError()) {
+      <p class="error" role="alert">Could not load this list.</p>
+      <button class="btn btn-sm" type="button" (click)="reload()">Retry</button>
+    } @else {
+      <div class="table-container" role="region" [attr.aria-label]="activeTab" tabindex="0">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Actions</th></tr></thead>
+          <tbody>
+            @for (item of classificationItems(selected); track item.id) {
+              <tr>
+                <td>{{ item.name }}</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn btn-sm" type="button" [disabled]="saving" (click)="edit(item)">Edit</button>
+                    <button class="btn btn-sm" type="button" [disabled]="saving"
+                      (click)="askToDelete(item.id, item.name)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="2">No items yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

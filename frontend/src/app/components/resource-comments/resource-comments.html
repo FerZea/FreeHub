@@ -1,0 +1,60 @@
+<section class="panel comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">Comments</h2>
+
+  @if (loading) {
+    <p role="status">Loading comments...</p>
+  } @else if (listError) {
+    <p class="error" role="alert">{{ listError }}</p>
+    <button class="btn btn-sm" type="button" (click)="load()">Retry</button>
+  } @else if (comments.length === 0) {
+    <p class="muted">No comments yet.</p>
+  }
+
+  @if (error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+
+  @if (user()) {
+    <form class="comment-form" (submit)="$event.preventDefault(); submit()">
+      <div class="form-field">
+        <label for="comment-text">{{ editingId ? 'Edit comment' : 'Write a comment' }}</label>
+        <textarea #textarea class="textarea" id="comment-text" [formControl]="text"
+          [readOnly]="saving" maxlength="2000"></textarea>
+        @if (text.touched && text.invalid) {
+          <span class="error">Enter a comment with up to 2000 characters.</span>
+        }
+      </div>
+      <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving || loading || !!listError">
+        {{ editingId ? 'Save comment' : 'Post comment' }}
+      </button>
+      @if (editingId) {
+        <button class="btn btn-sm" type="button" [disabled]="saving" (click)="cancelEdit()">Cancel</button>
+      }
+    </form>
+  } @else {
+    <p><a class="text-link" routerLink="/login">Log in to comment</a></p>
+  }
+
+  @for (comment of comments; track comment.id) {
+    <article class="comment">
+      <p><strong>{{ comment.author?.name ?? 'Deleted account' }}</strong>
+        <span class="muted"> · {{ comment.createdAt | date: 'yyyy-MM-dd' : 'UTC' }}</span>
+      </p>
+      <p class="comment-text">{{ comment.text }}</p>
+      @if (user(); as currentUser) {
+        @if (deletingId === comment.id) {
+          <p>Delete this comment?</p>
+          <button class="btn btn-sm" type="button" [disabled]="saving" (click)="deletingId = undefined">Cancel</button>
+          <button class="btn btn-sm" type="button" [disabled]="saving" (click)="remove(comment.id)">Confirm delete</button>
+        } @else {
+          @if (comment.author?.id === currentUser.id) {
+            <button class="btn btn-sm" type="button" [disabled]="saving" (click)="edit(comment)">Edit comment</button>
+          }
+          @if (comment.author?.id === currentUser.id || currentUser.role === 'admin') {
+            <button class="btn btn-sm" type="button" [disabled]="saving" (click)="deletingId = comment.id">Delete comment</button>
+          }
+        }
+      }
+    </article>
+  }
+</section>

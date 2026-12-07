@@ -1,12 +1,13 @@
-import 'dotenv/config';
-import mongoose from 'mongoose';
+import "dotenv/config";
+import { Server } from "./models/server.js";
+import { dbConnection } from "./database/config.js";
+import { jwtSecret } from "./security/token.js";
 
-import { Server } from './models/server.js';
-
-const server = new Server();
-
-server.listen().catch(async (error) => {
-  console.error('No se pudo iniciar la API de FreeHub:', error.message);
-  await mongoose.disconnect();
+try {
+  jwtSecret();
+  await dbConnection();
+  new Server().listen();
+} catch (error) {
+  console.error("No se pudo iniciar FreeHub.", error);
   process.exitCode = 1;
-});
+}

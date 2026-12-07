@@ -1,0 +1,28 @@
+<article class="resource-card">
+  @if (resource().imageUrl; as imageUrl) {
+    @if (imageUrl !== failedImage) {
+      <a [routerLink]="['/resources', resource().id]" [attr.aria-label]="'View ' + resource().title">
+        <img [src]="imageUrl" [alt]="resource().title" (error)="failedImage = imageUrl" />
+      </a>
+    }
+  }
+
+  <div>
+    <h2>
+      <a [routerLink]="['/resources', resource().id]">
+        {{ resource().title }}
+      </a>
+    </h2>
+
+    @if (resource().description; as description) {
+      <p>{{ description }}</p>
+    }
+
+    <p class="muted">{{ resource().category.name }} · {{ resource().resourceType.name }}</p>
+
+    <p class="muted">
+      {{ resource().author?.name ?? 'Deleted account' }} ·
+      {{ resource().createdAt | date: 'yyyy-MM-dd' : 'UTC' }}
+    </p>
+  </div>
+</article>

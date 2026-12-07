@@ -1,0 +1,39 @@
+.detail-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.detail-heading h1,
+article p {
+  overflow-wrap: anywhere;
+}
+
+.detail-heading img {
+  width: 140px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.description {
+  margin-bottom: 16px;
+  white-space: pre-line;
+}
+
+article p {
+  margin-bottom: 12px;
+}
+
+.badge {
+  margin-right: 6px;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+}
+
+@media (max-width: 600px) {
+  .detail-heading {
+    flex-direction: column;
+  }
+}
